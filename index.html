@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mico & Ela — To Infinity and Beyond</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Fredoka:wght@400;500;600;700&family=Nunito:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<section class="screen" id="lockScreen">
+    <div class="etch-a-sketch">
+      <div class="etch-screen">
+        <h1 class="etch-title">What's this?!</h1>
+        <p class="etch-sub">Enter the date it all began<br>(MM · DD)</p>
+        <form id="codeForm" autocomplete="off">
+          <div class="code-boxes">
+            <input type="text" inputmode="numeric" maxlength="1" class="code-digit" data-index="0">
+            <input type="text" inputmode="numeric" maxlength="1" class="code-digit" data-index="1">
+            <span class="separator">-</span>
+            <input type="text" inputmode="numeric" maxlength="1" class="code-digit" data-index="2">
+            <input type="text" inputmode="numeric" maxlength="1" class="code-digit" data-index="3">
+          </div>
+          <div class="error-msg" id="errorMsg"></div>
+          <button type="submit" class="etch-btn">Unlock</button>
+        </form>
+      </div>
+      <div class="etch-knob left"></div>
+      <div class="etch-knob right"></div>
+    </div>
+    <div id="comicBurst" class="comic-burst hidden">
+      <span>ANDY'S<br>COMING!</span>
+    </div>
+  </section>
+
+  <section class="screen hidden" id="roomScreen" style="background-image: url('room-bg.jpg');">
+    
+    <div class="spatial-container">
+      
+      <h1 class="room-title">Ela & Mico's Playroom!</h1>
+
+      <!-- DECORATIVE 3D ALPHABET BLOCKS (MICO & ELA) -->
+      <div class="blocks-wrapper">
+        <!-- M -->
+        <div class="css-3d-block" style="transform: translate(-40px, -20px) rotateZ(-10deg);">
+          <div class="face front" style="color: #ED1C24;">M</div>
+          <div class="face top"></div><div class="face right"></div>
+        </div>
+        <!-- I -->
+        <div class="css-3d-block" style="transform: translate(10px, -30px) rotateZ(5deg);">
+          <div class="face front" style="color: #00A9E0;">I</div>
+          <div class="face top"></div><div class="face right"></div>
+        </div>
+        <!-- C -->
+        <div class="css-3d-block" style="transform: translate(60px, -15px) rotateZ(-5deg);">
+          <div class="face front" style="color: #95C11F;">C</div>
+          <div class="face top"></div><div class="face right"></div>
+        </div>
+        <!-- O -->
+        <div class="css-3d-block" style="transform: translate(110px, -25px) rotateZ(15deg);">
+          <div class="face front" style="color: #FFCC00;">O</div>
+          <div class="face top"></div><div class="face right"></div>
+        </div>
+        
+        <!-- & -->
+        <div class="css-3d-block" style="transform: translate(25px, 25px) rotateZ(20deg);">
+          <div class="face front" style="color: #5b3e96;">&amp;</div>
+          <div class="face top"></div><div class="face right"></div>
+        </div>
+
+        <!-- E -->
+        <div class="css-3d-block" style="transform: translate(-30px, 35px) rotateZ(-15deg);">
+          <div class="face front" style="color: #00A9E0;">E</div>
+          <div class="face top"></div><div class="face right"></div>
+        </div>
+        <!-- L -->
+        <div class="css-3d-block" style="transform: translate(20px, 60px) rotateZ(-5deg);">
+          <div class="face front" style="color: #ED1C24;">L</div>
+          <div class="face top"></div><div class="face right"></div>
+        </div>
+        <!-- A -->
+        <div class="css-3d-block" style="transform: translate(70px, 45px) rotateZ(10deg);">
+          <div class="face front" style="color: #95C11F;">A</div>
+          <div class="face top"></div><div class="face right"></div>
+        </div>
+      </div>
+
+      <button class="spatial-item flat-object clickable-glow" id="itemPlaylist" data-modal="modalPlaylist" style="bottom: 28%; right: 20%; width: 120px;">
+        <img src="images/music.png" alt="Cassette Tape" class="real-image">
+        <span class="hover-tag">Our Songs</span>
+      </button>
+
+      <button class="spatial-item standing-toy clickable-glow" id="itemTraits" data-modal="modalTraits" style="bottom: 12%; right: 35%; width: 130px;">
+        <img src="images/woody.png" alt="Woody Toy" class="real-image">
+        <span class="hover-tag">U</span>
+      </button>
+
+      <button class="spatial-item standing-toy clickable-glow" id="itemLetter" data-modal="modalLetter" style="bottom: 52%; left: 44%; width: 120px;">
+        <img src="images/bo-peep.png" alt="Bo Peep Toy" class="real-image">
+        <span class="hover-tag">For Ela</span>
+      </button>
+
+      <button class="spatial-item flat-object clickable-glow" id="itemPhoto" data-modal="modalPhoto" style="bottom: 6%; left: 1%; width: 250px;">
+        <img src="images/camera.png" alt="Camera" class="real-image">
+        <span class="hover-tag">Us</span>
+      </button>
+
+    </div>
+  </section>
+
+  <div class="modal-overlay" id="modalPlaylist">
+    <div class="modal-content scrapbook-page">
+      <button class="close-btn" data-close>✖</button>
+      <h2 class="handwriting-title">Songs that sound like us...</h2>
+      <div id="trackList" class="track-list"></div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modalTraits">
+    <div class="modal-content corkboard">
+      <button class="close-btn" data-close>✖</button>
+      <h2 class="handwriting-title" style="color: white; background: #c1272d; padding: 5px 15px; transform: rotate(-2deg); display: inline-block;">Andy's Toys (And You)</h2>
+      <div id="traitsGrid" class="traits-grid"></div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modalLetter">
+    <div class="modal-content notebook-paper">
+      <button class="close-btn" data-close>✖</button>
+      <div class="letter-text" id="letterText">
+Dear Ela,
+
+I cant express it enough, but I really love you so much, my ela. How lucky am I to live in the exact timeline as you. How lucky am I to have the opportunity to know you, to understand you, and be close to you
+
+Thank you for being my rest, my biggest supporter, and my favorite person to create memories with. I love everything we do and I hope we get to experience more of this world together la. Through all the ups and downs I experiece, all I want is that I have you with me every time.
+
+Know that every thing I do now is not just for my future, but also to build our future together. To build a life for us where we can play around, journey, and experience everything with each other
+
+To infinity and beyond,
+— Mico
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modalPhoto">
+    <div class="modal-content transparent-bg">
+      <button class="close-btn" data-close style="right: -20px; top: -20px;">✖</button>
+      <div class="big-polaroid">
+        <div class="polaroid-img-placeholder">
+          <img src="images/344b6947-43cb-4a83-bc9d-c2971b451019.jpg" alt="Us" style="width:100%; height:100%; object-fit:cover;">
+        </div>
+        <div class="polaroid-caption">My best bud!</div>
+      </div>
+    </div>
+  </div>
+
+<!-- Hidden Audio Player -->
+  <audio id="bgMusic" loop>
+    <source src="theme-song.mp3" type="audio/mpeg">
+  </audio>
+<!-- Add the Spotify API script here -->
+  <script src="https://open.spotify.com/embed/iframe-api/v1" async></script>
+  <script src="script.js"></script>
+</body>
+</html>

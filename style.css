@@ -1,0 +1,342 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; height: 100%; font-family: 'Nunito', sans-serif; overflow: hidden; background: #111; }
+
+.screen { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 1; }
+.hidden { display: none !important; pointer-events: none; opacity: 0; }
+
+/* ---------- BACKGROUND SETUP ---------- */
+#roomScreen {
+  background-position: center bottom;
+  background-size: cover;
+  background-repeat: no-repeat;
+  /* Adds a slight vignette to focus attention on the toys */
+  box-shadow: inset 0 0 150px rgba(0,0,0,0.5);
+}
+
+.spatial-container {
+  position: relative; width: 100%; max-width: 1200px; height: 100%; 
+}
+
+/* ---------- 2.5D INTERACTIVE OBJECTS ---------- */
+.spatial-item {
+  position: absolute;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 5;
+  transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), filter 0.3s ease;
+}
+
+.real-image {
+  width: 100%;
+  height: auto;
+  transition: all 0.3s ease;
+}
+
+/* For objects laying flat on surfaces (bed, desk) */
+.flat-object {
+  transform: perspective(600px) rotateX(45deg) rotateZ(-10deg);
+  filter: drop-shadow(15px 25px 15px rgba(0,0,0,0.4));
+}
+.flat-object:hover {
+  transform: perspective(600px) rotateX(20deg) rotateZ(0deg) scale(1.1) translateY(-20px);
+  filter: drop-shadow(25px 40px 20px rgba(0,0,0,0.5)) brightness(1.1);
+  z-index: 10;
+}
+
+/* For toys standing upright on the floor */
+.standing-toy {
+  filter: drop-shadow(-20px 20px 10px rgba(0,0,0,0.5));
+}
+.standing-toy:hover {
+  transform: scale(1.1) translateY(-15px);
+  filter: drop-shadow(-30px 40px 15px rgba(0,0,0,0.4)) brightness(1.1);
+  z-index: 10;
+}
+
+.hover-tag {
+  background: rgba(255, 255, 255, 0.95);
+  padding: 4px 12px;
+  font-family: 'Caveat', cursive;
+  font-size: 20px;
+  border-radius: 4px;
+  box-shadow: 2px 2px 10px rgba(0,0,0,0.3);
+  margin-top: -10px;
+  border: 1px solid #ccc;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: all 0.3s ease;
+  pointer-events: none;
+}
+.spatial-item:hover .hover-tag {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ---------- ETCH-A-SKETCH (Kept from previous) ---------- */
+.etch-a-sketch {
+  background: #ED1C24; width: 380px; padding: 30px 20px 20px; border-radius: 20px;
+  box-shadow: inset -5px -5px 15px rgba(0,0,0,0.3), inset 5px 5px 15px rgba(255,255,255,0.3), 0 15px 35px rgba(0,0,0,0.4);
+  text-align: center;
+}
+.etch-screen {
+  background: #dcdcdc; border-radius: 10px; padding: 30px 20px;
+  box-shadow: inset 0 5px 15px rgba(0,0,0,0.2); border: 4px solid #b3b3b3;
+}
+.etch-title { font-family: 'Fredoka', sans-serif; color: #555; margin: 0 0 10px; font-size: 28px; }
+.etch-sub { font-family: 'Nunito', sans-serif; color: #777; font-size: 14px; margin-bottom: 20px; font-weight: 700; }
+.code-boxes { display: flex; justify-content: center; gap: 8px; margin-bottom: 10px; }
+.code-boxes input {
+  width: 45px; height: 55px; text-align: center; font-size: 24px; font-family: 'Fredoka', sans-serif;
+  border: 2px solid #999; border-radius: 8px; background: #eee; color: #333; outline: none;
+}
+.code-boxes input:focus { border-color: #ED1C24; background: white; }
+.separator { font-family: 'Fredoka', sans-serif; font-size: 24px; color: #999; align-self: center; }
+.error-msg { color: #ED1C24; font-size: 13px; font-weight: bold; min-height: 18px; margin-bottom: 15px; }
+.etch-btn {
+  background: #00A9E0; color: white; border: none; padding: 10px 25px; font-family: 'Fredoka', sans-serif;
+  font-size: 16px; border-radius: 20px; cursor: pointer; box-shadow: 0 4px 0 #007a99;
+}
+.etch-btn:active { transform: translateY(4px); box-shadow: 0 0 0 #007a99; }
+
+/* ---------- MODALS ---------- */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: flex; align-items: center; justify-content: center;
+  z-index: 100; opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+}
+.modal-overlay.active { opacity: 1; pointer-events: auto; }
+.modal-content {
+  position: relative; width: 90%; max-width: 500px; max-height: 85vh; overflow-y: auto; padding: 30px;
+  border-radius: 8px; box-shadow: 0 20px 40px rgba(0,0,0,0.5); transform: translateY(20px) scale(0.95); transition: transform 0.3s ease;
+}
+.modal-overlay.active .modal-content { transform: translateY(0) scale(1); }
+.close-btn {
+  position: absolute; top: 15px; right: 15px; background: #333; color: white; border: none; width: 30px; height: 30px;
+  border-radius: 50%; cursor: pointer; font-family: 'Nunito', sans-serif; font-weight: bold; z-index: 10;
+}
+
+.handwriting-title { font-family: 'Caveat', cursive; font-size: 32px; color: #333; margin-top: 0; text-align: center; }
+.notebook-paper { background: #fff; background-image: repeating-linear-gradient(#fff 0px, #fff 24px, #7cb3e8 25px); padding: 40px 30px; border-left: 2px solid #ff9999; }
+.letter-text { font-family: 'Caveat', cursive; font-size: 24px; line-height: 25px; color: #222; white-space: pre-wrap; }
+.scrapbook-page { background: #f7eedc; border: 10px solid #e3d3b6; }
+.track { background: white; padding: 10px; margin-bottom: 15px; border-radius: 4px; box-shadow: 2px 2px 8px rgba(0,0,0,0.1); transform: rotate(-1deg); }
+.track:nth-child(even) { transform: rotate(1deg); }
+.track iframe { width: 100%; border-radius: 8px; }
+.corkboard { background: #b08154; border: 12px solid #5c3a21; }
+.traits-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.trait-card { background: white; padding: 10px 10px 20px; box-shadow: 0 8px 15px rgba(0,0,0,0.3); text-align: center; position: relative; }
+.trait-card:nth-child(odd) { transform: rotate(-3deg); }
+.trait-card:nth-child(even) { transform: rotate(4deg); }
+.trait-pin { position: absolute; top: 5px; left: 50%; transform: translateX(-50%); width: 12px; height: 12px; background: #ED1C24; border-radius: 50%; }
+.trait-icon { font-size: 40px; margin: 10px 0; }
+.trait-text { font-family: 'Caveat', cursive; font-size: 18px; color: #333; line-height: 1.2; }
+.transparent-bg { background: transparent; box-shadow: none; display: flex; justify-content: center; overflow: visible; }
+.big-polaroid { background: white; padding: 15px 15px 50px; box-shadow: 0 20px 40px rgba(0,0,0,0.6); transform: rotate(-3deg); width: 100%; max-width: 350px; }
+.polaroid-img-placeholder { width: 100%; aspect-ratio: 1/1; background: #e0e0e0; display: flex; align-items: center; justify-content: center; border: inset 2px #ccc; }
+.polaroid-caption { font-family: 'Caveat', cursive; font-size: 28px; text-align: center; margin-top: 15px; color: #111; }
+
+/* ---------- LOCK SCREEN CLOUDS ---------- */
+#lockScreen {
+  background-color: #00A9E0;
+  /* Cloud pattern simulation */
+  background-image: 
+    radial-gradient(circle at 20% 30%, white 4%, transparent 5%),
+    radial-gradient(circle at 23% 32%, white 5%, transparent 6%),
+    radial-gradient(circle at 17% 32%, white 5%, transparent 6%),
+    radial-gradient(circle at 80% 60%, white 4%, transparent 5%),
+    radial-gradient(circle at 83% 62%, white 5%, transparent 6%),
+    radial-gradient(circle at 77% 62%, white 5%, transparent 6%);
+  background-size: 400px 300px;
+  /* Animates the background continuously */
+  animation: moveClouds 25s linear infinite;
+}
+
+/* This creates the seamless scrolling effect */
+@keyframes moveClouds {
+  from {
+    background-position: 0px 0px;
+  }
+  to {
+    background-position: 400px 0px; /* Moves exactly the width of one background tile */
+  }
+}
+
+/* ---------- ROOM TITLE TEXT ---------- */
+.room-title {
+  position: absolute;
+  top: 5%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: 'Caveat', cursive;
+  font-size: 54px;
+  color: #FFCC00;
+  text-align: center;
+  margin: 0;
+  -webkit-text-stroke: 1.5px #ED1C24; /* Red outline */
+  text-shadow: 3px 4px 6px rgba(0,0,0,0.4);
+  z-index: 1;
+  pointer-events: none; /* Prevents text from blocking clicks */
+}
+
+/* ---------- CLICKABLE GLOW ANIMATION ---------- */
+.clickable-glow .real-image {
+  animation: toy-pulse 2s infinite alternate;
+}
+
+@keyframes toy-pulse {
+  0% {
+    filter: drop-shadow(0 0 5px rgba(255, 215, 0, 0.4));
+  }
+  100% {
+    filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.9));
+  }
+}
+
+/* Update the hover states to temporarily pause the pulse when hovered */
+.flat-object:hover .real-image,
+.standing-toy:hover .real-image {
+  animation: none;
+}
+
+/* ---------- 3D ALPHABET BLOCKS ---------- */
+
+.blocks-wrapper {
+  position: absolute;
+  bottom: 7%; /* Lowers the blocks down to the floor */
+  left: 48%;   /* Shifts them left directly into the sunlight */
+  width: 100px;
+  height: 100px;
+  /* Increased rotateX to 70deg to make them lay flatter against the floor's angle */
+  transform: translateX(-50%) perspective(600px) rotateX(70deg) rotateZ(-15deg);
+  transform-style: preserve-3d;
+  z-index: 2; 
+  pointer-events: none; 
+}
+
+.css-3d-block {
+  position: absolute;
+  width: 45px;
+  height: 45px;
+  transform-style: preserve-3d;
+  filter: drop-shadow(10px 10px 8px rgba(0,0,0,0.5));
+}
+
+.css-3d-block .face {
+  position: absolute;
+  width: 45px;
+  height: 45px;
+  box-sizing: border-box;
+  border: 2px solid #cfa964; /* Darker wood edge */
+}
+
+/* The front face with the letter */
+.css-3d-block .front {
+  background: #f2e4c4; /* Light wood */
+  transform: translateZ(22.5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Fredoka', sans-serif;
+  font-size: 28px;
+  font-weight: bold;
+  border: 3px solid #e8c98c;
+  /* Inner shadow to look slightly indented */
+  box-shadow: inset 0 0 5px rgba(0,0,0,0.1); 
+}
+
+/* The top of the block */
+.css-3d-block .top {
+  background: #ffeac2; /* Lighter wood for overhead light */
+  transform: rotateX(90deg) translateZ(22.5px);
+}
+
+/* The right side of the block */
+.css-3d-block .right {
+  background: #d4a373; /* Shadowed wood */
+  transform: rotateY(90deg) translateZ(22.5px);
+}
+
+/* ---------- ANDY'S COMING DROP TRANSITION ---------- */
+/* Ensures the lock screen container can fade out smoothly */
+#lockScreen {
+  transition: opacity 0.8s ease-in-out;
+  opacity: 1;
+}
+
+.fade-out-bg {
+  opacity: 0 !important;
+}
+
+.andys-coming-drop {
+  /* This applies to the Etch-A-Sketch box specifically now */
+  animation: toyDrop 0.9s cubic-bezier(0.55, 0.085, 0.68, 0.53) forwards;
+}
+
+@keyframes toyDrop {
+  0% { 
+    transform: translateY(0) rotate(0deg); 
+  }
+  15% { 
+    transform: translateY(-25px) rotate(-4deg); /* Startle jump */
+  }
+  100% { 
+    transform: translateY(120vh) rotate(20deg); /* Falls straight down past the screen edge */
+  }
+}
+
+.room-reveal {
+  animation: revealRoom 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes revealRoom {
+  from { 
+    opacity: 0; 
+    transform: scale(1.08); /* Starts slightly zoomed in for depth */
+  }
+  to { 
+    opacity: 1; 
+    transform: scale(1); /* Settles perfectly into position */
+  }
+}
+
+/* ---------- COMIC BURST ANIMATION ---------- */
+.comic-burst {
+  position: absolute;
+  z-index: 200; /* Ensures it pops up OVER the Etch A Sketch */
+  width: 350px;
+  height: 350px;
+  background: url('images/burst.png') no-repeat center center;
+  background-size: contain;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: scale(0); /* Hidden by default */
+  pointer-events: none;
+}
+
+.comic-burst span {
+  font-family: 'Fredoka', sans-serif;
+  font-size: 55px;
+  font-weight: 900;
+  color: #ED1C24; /* Red text */
+  text-transform: uppercase;
+  line-height: 1;
+  text-align: center;
+  transform: rotate(-8deg); /* A slight comic book tilt */
+  text-shadow: 3px 3px 0 white, 5px 5px 10px rgba(0,0,0,0.3); /* Thick white outline and drop shadow */
+}
+
+.burst-animate {
+  animation: comicPop 1.8s forwards; /* Increased from 0.8s to 1.8s */
+}
+
+@keyframes comicPop {
+  0% { transform: scale(0) rotate(-20deg); opacity: 0; }
+  10% { transform: scale(1.2) rotate(5deg); opacity: 1; }
+  15% { transform: scale(1) rotate(0deg); opacity: 1; }
+  85% { transform: scale(1) rotate(0deg); opacity: 1; } /* Holds steady for a much longer time */
+  100% { transform: scale(0) rotate(15deg); opacity: 0; } /* Shrinks away */
+}
